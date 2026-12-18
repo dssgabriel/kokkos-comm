@@ -18,24 +18,20 @@
 namespace KokkosComm::Experimental {
 namespace rccl {
 
+namespace KC = KokkosComm;
+
 template <MutKokkosView View>
 auto broadcast(const Kokkos::HIP& space, View& v, int root, ncclComm_t comm) -> Request<RcclSpace> {
   using T = typename View::non_const_value_type;
+  static_assert(
+      KC::rank<View>() <= 1,
+      "KokkosComm::Experimental::rccl::broadcast: Views with rank higher than 1 are not supported"
+  );
   Kokkos::Tools::pushRegion("KokkosComm::Experimental::rccl::broadcast");
 
   Request<RcclSpace> req;
-  if (is_contiguous(v)) {
-    int rank;
-    ncclCommUserRank(comm, &rank);
-    if (rank == root) {
-      KC_RCCL_CHECK(ncclBroadcast(
-          data_handle(v), data_handle(v), span(v), datatype_for<RcclSpace>(v), root, comm, space.hip_stream()
-      ));
-    } else {
-      KC_RCCL_CHECK(
-          ncclBroadcast(nullptr, data_handle(v), span(v), datatype_for<RcclSpace>(v), root, comm, space.hip_stream())
-      );
-    }
+  if (KC::is_contiguous(v)) {
+    ncclBcast(KC::data_handle(v), KC::span(v), KC::datatype<RcclSpace, T>(), root, comm, space.hip_stream());
     req.capture_stream_state(space.hip_stream());
   } else {
     Kokkos::abort("KokkosComm::Experimental::rccl::broadcast: unimplemented for non-contiguous views");
