@@ -1,6 +1,6 @@
 function(kc_add_unit_test name)
   # gersemi: hints { FILES: command_line, OPTIONS: command_line, INCLUDES: command_line, LIBRARIES: command_line }
-  set(options CORE MPI NCCL)
+  set(options CORE MPI NCCL RCCL)
   set(oneValueArgs NUM_PES)
   set(multiValueArgs FILES OPTIONS INCLUDES LIBRARIES)
   cmake_parse_arguments(UT "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -25,6 +25,8 @@ function(kc_add_unit_test name)
     target_link_libraries(${name} PRIVATE MPI::MPI_CXX)
   elseif(UT_NCCL)
     target_link_libraries(${name} PRIVATE NCCL::NCCL CUDA::cudart)
+  elseif(UT_RCCL)
+    target_link_libraries(${name} PRIVATE rccl hip::host)
   endif()
 
   add_test(
@@ -36,7 +38,7 @@ endfunction()
 
 function(kc_add_perf_test name)
   # gersemi: hints { FILES: command_line, OPTIONS: command_line, INCLUDES: command_line, LIBRARIES: command_line }
-  set(options CORE MPI NCCL)
+  set(options CORE MPI NCCL RCCL)
   set(oneValueArgs NUM_PES)
   set(multiValueArgs FILES OPTIONS INCLUDES LIBRARIES)
   cmake_parse_arguments(PT "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -57,6 +59,8 @@ function(kc_add_perf_test name)
     target_link_libraries(${name} PRIVATE MPI::MPI_CXX)
   elseif(PT_NCCL)
     target_link_libraries(${name} PRIVATE NCCL::NCCL CUDA::cudart)
+  elseif(PT_RCCL)
+    target_link_libraries(${name} PRIVATE rccl hip::host)
   endif()
 
   add_test(
