@@ -11,9 +11,9 @@
 #include <Kokkos_Core.hpp>
 
 #include "logging.hpp"
-#if defined(KOKKOSCOMM_ENABLE_NCCL)
+#if defined(KOKKOSCOMM_TEST_ENABLE_NCCL)
 #include "nccl/utils.hpp"
-#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+#elif defined(KOKKOSCOMM_TEST_ENABLE_RCCL)
 #include "rccl/utils.hpp"
 #endif
 
@@ -73,10 +73,10 @@ int main(int argc, char* argv[]) {
   int provided;
   MPI_Init_thread(&argc, &argv, MPI_THREAD_MULTIPLE, &provided);
   KC_CHECK(provided == MPI_THREAD_MULTIPLE, "MPI_THREAD_MULTIPLE is required");
-#if defined(KOKKOSCOMM_ENABLE_NCCL)
+#if defined(KOKKOSCOMM_TEST_ENABLE_NCCL)
   // Initialize the NCCL environment once for all tests (false = no verbose logs)
   test_utils::NcclCtx::init(false);
-#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+#elif defined(KOKKOSCOMM_TEST_ENABLE_RCCL)
   // Initialize the RCCL environment once for all tests (false = no verbose logs)
   test_utils::RcclCtx::init(false);
 #endif
@@ -102,9 +102,9 @@ int main(int argc, char* argv[]) {
   auto exit_code = RUN_ALL_TESTS();
 
   Kokkos::finalize();
-#if defined(KOKKOSCOMM_ENABLE_NCCL)
+#if defined(KOKKOSCOMM_TEST_ENABLE_NCCL)
   test_utils::NcclCtx::fini();
-#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+#elif defined(KOKKOSCOMM_TEST_ENABLE_RCCL)
   test_utils::RcclCtx::fini();
 #endif
   MPI_Finalize();
