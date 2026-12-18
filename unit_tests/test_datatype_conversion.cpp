@@ -249,23 +249,23 @@ auto check_datatype_conversion(typename CS::datatype_type dtype) -> void {
   GTEST_SKIP() << "Unimplemented test for Communication Space";
 }
 
-#define KC_DEFINE_DATATYPE_CONVERSION_TESTS(SuiteName, TypeList, CommSpace)                                   \
-  template <typename T>                                                                                        \
-  class SuiteName : public DatatypeConversion<T> {};                                                           \
-                                                                                                               \
-  TYPED_TEST_SUITE(SuiteName, TypeList);                                                                       \
-                                                                                                               \
-  TYPED_TEST(SuiteName, DTypeConv) {                                                                           \
-    using T    = typename TestFixture::Datatype;                                                               \
-    auto dtype = KokkosComm::datatype<CommSpace, T>();                                                         \
-    check_datatype_conversion<CommSpace, T>(dtype);                                                            \
-  }                                                                                                            \
-                                                                                                               \
-  TYPED_TEST(SuiteName, DTypeConvFromView) {                                                                   \
-    using T = typename TestFixture::Datatype;                                                                  \
-    Kokkos::View<T[10]> v("v");                                                                               \
-    auto dtype = KokkosComm::datatype_for<CommSpace>(v);                                                       \
-    check_datatype_conversion<CommSpace, T>(dtype);                                                            \
+#define KC_DEFINE_DATATYPE_CONVERSION_TESTS(SuiteName, TypeList, CommSpace) \
+  template <typename T>                                                     \
+  class SuiteName : public DatatypeConversion<T> {};                        \
+                                                                            \
+  TYPED_TEST_SUITE(SuiteName, TypeList);                                    \
+                                                                            \
+  TYPED_TEST(SuiteName, DTypeConv) {                                        \
+    using T    = typename TestFixture::Datatype;                            \
+    auto dtype = KokkosComm::datatype<CommSpace, T>();                      \
+    check_datatype_conversion<CommSpace, T>(dtype);                         \
+  }                                                                         \
+                                                                            \
+  TYPED_TEST(SuiteName, DTypeConvFromView) {                                \
+    using T = typename TestFixture::Datatype;                               \
+    Kokkos::View<T[10]> v("v");                                             \
+    auto dtype = KokkosComm::datatype_for<CommSpace>(v);                    \
+    check_datatype_conversion<CommSpace, T>(dtype);                         \
   }
 
 #if defined(KOKKOSCOMM_ENABLE_MPI)
@@ -273,17 +273,11 @@ KC_DEFINE_DATATYPE_CONVERSION_TESTS(MpiDatatypeConversion, MpiDatatypeTypes, Kok
 #endif
 
 #if defined(KOKKOSCOMM_ENABLE_NCCL)
-KC_DEFINE_DATATYPE_CONVERSION_TESTS(
-    NcclDatatypeConversion,
-    XcclDatatypeTypes,
-    KokkosComm::Experimental::NcclSpace)
+KC_DEFINE_DATATYPE_CONVERSION_TESTS(NcclDatatypeConversion, XcclDatatypeTypes, KokkosComm::Experimental::NcclSpace)
 #endif
 
 #if defined(KOKKOSCOMM_ENABLE_RCCL)
-KC_DEFINE_DATATYPE_CONVERSION_TESTS(
-    RcclDatatypeConversion,
-    XcclDatatypeTypes,
-    KokkosComm::Experimental::RcclSpace)
+KC_DEFINE_DATATYPE_CONVERSION_TESTS(RcclDatatypeConversion, XcclDatatypeTypes, KokkosComm::Experimental::RcclSpace)
 #endif
 
 #undef KC_DEFINE_DATATYPE_CONVERSION_TESTS

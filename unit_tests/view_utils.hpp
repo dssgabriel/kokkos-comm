@@ -36,7 +36,8 @@ struct InitFunctor {
     int val   = 0;
     int ids[] = {int(idxs)...};
     ((val = ids[Is] + exts[Is] * val), ...);
-    [&]<size_t... Js>(std::index_sequence<Js...>) { v(ids[Js]...) = val; }(std::index_sequence<Is...>{});
+    [&]<size_t... Js>(std::index_sequence<Js...>) { v(ids[Js]...) = val; }
+    (std::index_sequence<Is...>{});
   }
 };
 
@@ -51,9 +52,8 @@ struct CountFunctor {
     int val   = 0;
     int ids[] = {int(idxs)...};
     ((val = ids[Is] + exts[Is] * val), ...);
-    [&]<size_t... Js>(std::index_sequence<Js...>) {
-      lsum += v(ids[Js]...) != Scalar(val);
-    }(std::index_sequence<Is...>{});
+    [&]<size_t... Js>(std::index_sequence<Js...>) { lsum += v(ids[Js]...) != Scalar(val); }
+    (std::index_sequence<Is...>{});
   }
 };
 
@@ -72,9 +72,8 @@ auto build_view(const Exec& exec, NonContig, const std::string& name, Extents...
 
   Kokkos::View<Impl::Stars<T, R + 1>, Kokkos::LayoutRight> v(Kokkos::view_alloc(exec, name), exts..., 2);
 
-  return [&]<size_t... Is>(std::index_sequence<Is...>) {
-    return Kokkos::subview(v, (void(Is), Kokkos::ALL)..., 1);
-  }(std::make_index_sequence<R>{});
+  return [&]<size_t... Is>(std::index_sequence<Is...>) { return Kokkos::subview(v, (void(Is), Kokkos::ALL)..., 1); }
+  (std::make_index_sequence<R>{});
 }
 
 template <typename Exec, typename View>
@@ -91,7 +90,8 @@ auto init_view(const Exec& exec, const View& v) -> void {
           Kokkos::MDRangePolicy<Exec, Kokkos::Rank<R>>(exec, {(void(Is), 0)...}, {static_cast<int>(v.extent(Is))...}),
           Impl::InitFunctor<View, Is...>{v, exts}
       );
-    }(std::make_index_sequence<R>{});
+    }
+    (std::make_index_sequence<R>{});
   }
   exec.fence();
 }
@@ -112,7 +112,8 @@ auto count_errors(const View& v) -> int {
           Kokkos::MDRangePolicy<Kokkos::Rank<R>>({(void(Is), 0)...}, {static_cast<int>(v.extent(Is))...}),
           Impl::CountFunctor<View, Is...>{v, exts}, errs
       );
-    }(std::make_index_sequence<R>{});
+    }
+    (std::make_index_sequence<R>{});
   }
   return errs;
 }
