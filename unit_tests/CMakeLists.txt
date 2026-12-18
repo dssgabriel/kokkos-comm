@@ -189,42 +189,42 @@ if(KokkosComm_ENABLE_NCCL)
     test.nccl.p2p
     NCCL
     NUM_PES 2
-    FILES main_xccl.cpp nccl/test_point_to_point.cpp nccl/utils.cpp
+    FILES main_xccl.cpp nccl/test_point_to_point.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.nccl.broadcast
     NCCL
     NUM_PES 2
-    FILES main_xccl.cpp nccl/test_broadcast.cpp nccl/utils.cpp
+    FILES main_xccl.cpp nccl/test_broadcast.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.nccl.all-gather
     NCCL
     NUM_PES 2
-    FILES main_xccl.cpp nccl/test_allgather.cpp nccl/utils.cpp
+    FILES main_xccl.cpp nccl/test_allgather.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.nccl.all-to-all
     NCCL
     NUM_PES 2
-    FILES main_xccl.cpp nccl/test_alltoall.cpp nccl/utils.cpp
+    FILES main_xccl.cpp nccl/test_alltoall.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.nccl.all-reduce
     NCCL
     NUM_PES 2
-    FILES main_xccl.cpp nccl/test_allreduce.cpp nccl/utils.cpp
+    FILES main_xccl.cpp nccl/test_allreduce.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.nccl.reduce
     NCCL
     NUM_PES 2
-    FILES main_xccl.cpp nccl/test_reduce.cpp nccl/utils.cpp
+    FILES main_xccl.cpp nccl/test_reduce.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
 endif()
@@ -237,42 +237,42 @@ if(KokkosComm_ENABLE_RCCL)
     test.rccl.p2p
     RCCL
     NUM_PES 2
-    FILES main_xccl.cpp rccl/test_point_to_point.cpp nccl/utils.cpp
+    FILES main_xccl.cpp rccl/test_point_to_point.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.rccl.broadcast
     RCCL
     NUM_PES 2
-    FILES main_xccl.cpp rccl/test_broadcast.cpp nccl/utils.cpp
+    FILES main_xccl.cpp rccl/test_broadcast.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.rccl.all-gather
     RCCL
     NUM_PES 2
-    FILES main_xccl.cpp rccl/test_allgather.cpp nccl/utils.cpp
+    FILES main_xccl.cpp rccl/test_allgather.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.rccl.all-to-all
     RCCL
     NUM_PES 2
-    FILES main_xccl.cpp rccl/test_alltoall.cpp nccl/utils.cpp
+    FILES main_xccl.cpp rccl/test_alltoall.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.rccl.all-reduce
     RCCL
     NUM_PES 2
-    FILES main_xccl.cpp rccl/test_allreduce.cpp nccl/utils.cpp
+    FILES main_xccl.cpp rccl/test_allreduce.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
   kc_add_unit_test(
     test.rccl.reduce
     RCCL
     NUM_PES 2
-    FILES main_xccl.cpp rccl/test_reduce.cpp nccl/utils.cpp
+    FILES main_xccl.cpp rccl/test_reduce.cpp xccl/utils.cpp
     LIBRARIES KokkosComm::KokkosComm MPI::MPI_CXX
   )
 endif()

@@ -13,7 +13,7 @@
 #endif
 
 #if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
-#include "nccl/utils.hpp"
+#include "xccl/utils.hpp"
 #endif
 
 namespace test_utils {

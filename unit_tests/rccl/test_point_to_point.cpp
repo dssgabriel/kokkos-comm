@@ -9,7 +9,7 @@
 
 #include <KokkosComm/KokkosComm.hpp>
 
-#include "../nccl/utils.hpp"
+#include "../xccl/utils.hpp"
 
 namespace {
 

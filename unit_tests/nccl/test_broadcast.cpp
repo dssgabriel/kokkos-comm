@@ -5,7 +5,7 @@
 
 #include <KokkosComm/KokkosComm.hpp>
 
-#include "utils.hpp"
+#include "../xccl/utils.hpp"
 
 namespace {
 

@@ -9,7 +9,7 @@
 
 #include "logging.hpp"
 #include "test_env.hpp"
-#include "nccl/utils.hpp"
+#include "xccl/utils.hpp"
 
 int main(int argc, char* argv[]) {
   int provided;
