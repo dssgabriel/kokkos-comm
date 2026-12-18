@@ -28,11 +28,17 @@ auto alltoall(const ExecSpace& space, const SendView& sv, const RecvView& rv, in
 
   Request<RcclSpace> req;
   if (is_contiguous(sv) and is_contiguous(rv)) {
-#if NCCL_VERSION_CODE >= NCCL_VERSION(2, 28, 3)
-    // NCCL-compatible call
+#if NCCL_VERSION_CODE >= NCCL_VERSION(2, 28, 0)
     ncclAlltoAll(data_handle(sv), data_handle(rv), count, datatype_for<RcclSpace>(sv), comm, space.hip_stream());
 #else
-    ncclAllToAll(data_handle(sv), data_handle(rv), count, datatype_for<RcclSpace>(sv), comm, space.hip_stream());
+    int n_pes;
+    ncclCommCount(comm, &n_pes);
+    ncclGroupStart();
+    for (int r = 0; r < n_pes; ++r) {
+      ncclSend(data_handle(sv) + r * count, count, datatype_for<RcclSpace>(sv), r, comm, space.hip_stream());
+      ncclRecv(data_handle(rv) + r * count, count, datatype_for<RcclSpace>(rv), r, comm, space.hip_stream());
+    }
+    ncclGroupEnd();
 #endif
     req.capture_stream_state(space.hip_stream());
   } else {
