@@ -54,8 +54,25 @@ using MpiDatatypeTypes = ::testing::Types<
     Kokkos::complex<double>>;
 #endif
 
-#if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
-using XcclDatatypeTypes = ::testing::Types<
+#if defined(KOKKOSCOMM_ENABLE_NCCL)
+using NcclDatatypeTypes = ::testing::Types<
+    char,
+    int,
+    unsigned,
+    std::int8_t,
+    std::uint8_t,
+    std::int32_t,
+    std::uint32_t,
+    std::int64_t,
+    std::uint64_t,
+    std::size_t,
+    std::ptrdiff_t,
+    float,
+    double>;
+#endif
+
+#if defined(KOKKOSCOMM_ENABLE_RCCL)
+using RcclDatatypeTypes = ::testing::Types<
     char,
     int,
     unsigned,
@@ -273,11 +290,11 @@ KC_DEFINE_DATATYPE_CONVERSION_TESTS(MpiDatatypeConversion, MpiDatatypeTypes, Kok
 #endif
 
 #if defined(KOKKOSCOMM_ENABLE_NCCL)
-KC_DEFINE_DATATYPE_CONVERSION_TESTS(NcclDatatypeConversion, XcclDatatypeTypes, KokkosComm::Experimental::NcclSpace)
+KC_DEFINE_DATATYPE_CONVERSION_TESTS(NcclDatatypeConversion, NcclDatatypeTypes, KokkosComm::Experimental::NcclSpace)
 #endif
 
 #if defined(KOKKOSCOMM_ENABLE_RCCL)
-KC_DEFINE_DATATYPE_CONVERSION_TESTS(RcclDatatypeConversion, XcclDatatypeTypes, KokkosComm::Experimental::RcclSpace)
+KC_DEFINE_DATATYPE_CONVERSION_TESTS(RcclDatatypeConversion, RcclDatatypeTypes, KokkosComm::Experimental::RcclSpace)
 #endif
 
 #undef KC_DEFINE_DATATYPE_CONVERSION_TESTS

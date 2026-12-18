@@ -1,27 +1,47 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // SPDX-FileCopyrightText: Copyright Contributors to the Kokkos project
 
-#include <cstddef>
-#include <cstdint>
-
 #include <gtest/gtest.h>
 #include <Kokkos_Core.hpp>
 #include <KokkosComm/KokkosComm.hpp>
 
-#include "communication_space_utils.hpp"
+#if defined(KOKKOSCOMM_ENABLE_NCCL)
+#include "nccl/utils.hpp"
+#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+#include "rccl/utils.hpp"
+#endif
 
 namespace {
 
+using Ex = Kokkos::DefaultExecutionSpace;
+using Co = KokkosComm::DefaultCommunicationSpace;
+
 template <typename T>
-class AllToAllFixture : public testing::Test {
+class AllToAll : public testing::Test {
  public:
   using Scalar = T;
 };
+#if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
+using ScalarTypes = testing::Types<float, double, int, int64_t>;
+#else
+using ScalarTypes =
+    testing::Types<float, double, Kokkos::complex<float>, Kokkos::complex<double>, int, unsigned, int64_t, size_t>;
+#endif
+TYPED_TEST_SUITE(AllToAll, ScalarTypes);
 
-template <KokkosComm::CommunicationSpace CommSpace, typename Scalar>
+template <typename Scalar>
 auto alltoall_contig_1d() -> void {
-  auto comm      = test_utils::make_communicator<CommSpace>();
-  auto exec      = comm.exec();
+#if defined(KOKKOSCOMM_ENABLE_NCCL)
+  auto& nccl_ctx = test_utils::NcclCtx::get();
+  auto raw_comm  = nccl_ctx.comm();
+#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+  auto& rccl_ctx = test_utils::RcclCtx::get();
+  auto raw_comm  = rccl_ctx.comm();
+#else
+  auto raw_comm = MPI_COMM_WORLD;
+#endif
+  auto exec      = Ex();
+  auto comm      = KokkosComm::Communicator<>::from_raw(raw_comm, exec);
   const int size = comm.size();
   const int rank = comm.rank();
 
@@ -51,32 +71,6 @@ auto alltoall_contig_1d() -> void {
   EXPECT_EQ(errs, 0);
 }
 
-#if defined(KOKKOSCOMM_ENABLE_MPI)
-using MpiScalarTypes =
-    testing::Types<float, double, Kokkos::complex<float>, Kokkos::complex<double>, int, unsigned, int64_t, size_t>;
-#endif
-#if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
-using XcclScalarTypes = testing::Types<float, double, int, int64_t>;
-#endif
-
-#define KC_DEFINE_ALLTOALL_TESTS(SuiteName, TypeList, CommSpace) \
-  template <typename T>                                          \
-  class SuiteName : public AllToAllFixture<T> {};                \
-                                                                 \
-  TYPED_TEST_SUITE(SuiteName, TypeList);                         \
-                                                                 \
-  TYPED_TEST(SuiteName, Contiguous1D) { alltoall_contig_1d<CommSpace, typename TestFixture::Scalar>(); }
-
-#if defined(KOKKOSCOMM_ENABLE_MPI)
-KC_DEFINE_ALLTOALL_TESTS(MpiAllToAll, MpiScalarTypes, KokkosComm::MpiSpace)
-#endif
-
-#if defined(KOKKOSCOMM_ENABLE_NCCL)
-KC_DEFINE_ALLTOALL_TESTS(NcclAllToAll, XcclScalarTypes, KokkosComm::Experimental::NcclSpace)
-#elif defined(KOKKOSCOMM_ENABLE_RCCL)
-KC_DEFINE_ALLTOALL_TESTS(RcclAllToAll, XcclScalarTypes, KokkosComm::Experimental::RcclSpace)
-#endif
-
-#undef KC_DEFINE_ALLTOALL_TESTS
+TYPED_TEST(AllToAll, Contiguous1D) { alltoall_contig_1d<typename TestFixture::Scalar>(); }
 
 }  // namespace

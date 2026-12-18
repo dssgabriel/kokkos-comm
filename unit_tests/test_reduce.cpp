@@ -1,36 +1,54 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 // SPDX-FileCopyrightText: Copyright Contributors to the Kokkos project
 
-#include <cstddef>
-#include <cstdint>
-#include <type_traits>
-
 #include <gtest/gtest.h>
 #include <Kokkos_Core.hpp>
 #include <KokkosComm/KokkosComm.hpp>
 
-#include "communication_space_utils.hpp"
+#if defined(KOKKOSCOMM_ENABLE_NCCL)
+#include "nccl/utils.hpp"
+#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+#include "rccl/utils.hpp"
+#endif
 
 namespace {
 
+using Ex = Kokkos::DefaultExecutionSpace;
+using Co = KokkosComm::DefaultCommunicationSpace;
+
 template <typename T>
-class ReduceFixture : public testing::Test {
+class Reduce : public testing::Test {
  public:
   using Scalar = T;
 };
+#if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
+using ScalarTypes = testing::Types<float, double, int, int64_t>;
+#else
+using ScalarTypes =
+    testing::Types<float, double, Kokkos::complex<float>, Kokkos::complex<double>, int, unsigned, int64_t, size_t>;
+#endif
+TYPED_TEST_SUITE(Reduce, ScalarTypes);
 
 /// Each rank fills its sendbuf[i] with `rank + i`
 /// operation is sum, so recvbuf[i] should be sum(0..size) + i * size
-template <KokkosComm::CommunicationSpace CommSpace, typename Scalar>
+template <typename Scalar>
 auto reduce_contig_1d() -> void {
 // FIXME_EXTERNAL #215
 #if defined(KOKKOSCOMM_IMPL_MPI_IS_OPENMPI) && (defined(KOKKOS_ENABLE_CUDA) || defined(KOKKOS_ENABLE_HIP))
-  if constexpr (std::is_same_v<CommSpace, KokkosComm::MpiSpace>) {
-    GTEST_SKIP() << "Unimplemented test for Open MPI + CUDA/HIP";
-  }
+  GTEST_SKIP() << "Unimplemented test for Open MPI + CUDA/HIP";
+#else
+
+#if defined(KOKKOSCOMM_ENABLE_NCCL)
+  auto& nccl_ctx = test_utils::NcclCtx::get();
+  auto raw_comm  = nccl_ctx.comm();
+#elif defined(KOKKOSCOMM_ENABLE_RCCL)
+  auto& rccl_ctx = test_utils::RcclCtx::get();
+  auto raw_comm  = rccl_ctx.comm();
+#else
+  auto raw_comm = MPI_COMM_WORLD;
 #endif
-  auto comm      = test_utils::make_communicator<CommSpace>();
-  auto exec      = comm.exec();
+  auto exec      = Ex();
+  auto comm      = KokkosComm::Communicator<>::from_raw(raw_comm, exec);
   const int size = comm.size();
   const int rank = comm.rank();
   const int root = 0;
@@ -55,34 +73,9 @@ auto reduce_contig_1d() -> void {
     );
     EXPECT_EQ(errs, 0);
   }
+#endif
 }
 
-#if defined(KOKKOSCOMM_ENABLE_MPI)
-using MpiScalarTypes =
-    testing::Types<float, double, Kokkos::complex<float>, Kokkos::complex<double>, int, unsigned, int64_t, size_t>;
-#endif
-#if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
-using XcclScalarTypes = testing::Types<float, double, int, int64_t>;
-#endif
-
-#define KC_DEFINE_REDUCE_TESTS(SuiteName, TypeList, CommSpace) \
-  template <typename T>                                        \
-  class SuiteName : public ReduceFixture<T> {};                \
-                                                               \
-  TYPED_TEST_SUITE(SuiteName, TypeList);                       \
-                                                               \
-  TYPED_TEST(SuiteName, Contiguous1D) { reduce_contig_1d<CommSpace, typename TestFixture::Scalar>(); }
-
-#if defined(KOKKOSCOMM_ENABLE_MPI)
-KC_DEFINE_REDUCE_TESTS(MpiReduce, MpiScalarTypes, KokkosComm::MpiSpace)
-#endif
-
-#if defined(KOKKOSCOMM_ENABLE_NCCL)
-KC_DEFINE_REDUCE_TESTS(NcclReduce, XcclScalarTypes, KokkosComm::Experimental::NcclSpace)
-#elif defined(KOKKOSCOMM_ENABLE_RCCL)
-KC_DEFINE_REDUCE_TESTS(RcclReduce, XcclScalarTypes, KokkosComm::Experimental::RcclSpace)
-#endif
-
-#undef KC_DEFINE_REDUCE_TESTS
+TYPED_TEST(Reduce, Contiguous1D) { reduce_contig_1d<typename TestFixture::Scalar>(); }
 
 }  // namespace

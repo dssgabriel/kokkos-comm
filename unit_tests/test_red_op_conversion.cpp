@@ -38,8 +38,12 @@ using MpiRedOpTypes = ::testing::Types<
     KokkosComm::BXor,
     KokkosComm::LXor>;
 #endif
-#if defined(KOKKOSCOMM_ENABLE_NCCL) || defined(KOKKOSCOMM_ENABLE_RCCL)
-using XcclRedOpTypes =
+#if defined(KOKKOSCOMM_ENABLE_NCCL)
+using NcclRedOpTypes =
+    ::testing::Types<KokkosComm::Sum, KokkosComm::Prod, KokkosComm::Min, KokkosComm::Max, KokkosComm::Average>;
+#endif
+#if defined(KOKKOSCOMM_ENABLE_RCCL)
+using RcclRedOpTypes =
     ::testing::Types<KokkosComm::Sum, KokkosComm::Prod, KokkosComm::Min, KokkosComm::Max, KokkosComm::Average>;
 #endif
 
@@ -119,9 +123,9 @@ KC_DEFINE_RED_OP_TESTS(MpiReductionOperatorConversion, MpiRedOpTypes, KokkosComm
 #endif
 
 #if defined(KOKKOSCOMM_ENABLE_NCCL)
-KC_DEFINE_RED_OP_TESTS(NcclReductionOperatorConversion, XcclRedOpTypes, KokkosComm::Experimental::NcclSpace)
+KC_DEFINE_RED_OP_TESTS(NcclReductionOperatorConversion, NcclRedOpTypes, KokkosComm::Experimental::NcclSpace)
 #elif defined(KOKKOSCOMM_ENABLE_RCCL)
-KC_DEFINE_RED_OP_TESTS(RcclReductionOperatorConversion, XcclRedOpTypes, KokkosComm::Experimental::RcclSpace)
+KC_DEFINE_RED_OP_TESTS(RcclReductionOperatorConversion, RcclRedOpTypes, KokkosComm::Experimental::RcclSpace)
 #endif
 
 #undef KC_DEFINE_RED_OP_TESTS

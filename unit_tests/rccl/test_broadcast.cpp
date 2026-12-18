@@ -8,7 +8,7 @@
 
 #include <KokkosComm/KokkosComm.hpp>
 
-#include "../xccl/utils.hpp"
+#include "utils.hpp"
 
 namespace {
 
@@ -23,11 +23,11 @@ TYPED_TEST_SUITE(Broadcast, ScalarTypes);
 
 template <typename Scalar>
 auto broadcast_0d() -> void {
-  auto& xccl_ctx  = test_utils::XcclCtx::get();
-  const auto exec = Kokkos::HIP(xccl_ctx.stream());
-  const auto comm = xccl_ctx.comm();
-  const int size  = xccl_ctx.size();
-  const int rank  = xccl_ctx.rank();
+  auto& rccl_ctx  = test_utils::RcclCtx::get();
+  const auto exec = Kokkos::HIP(rccl_ctx.stream());
+  const auto comm = rccl_ctx.comm();
+  const int size  = rccl_ctx.size();
+  const int rank  = rccl_ctx.rank();
   const int root  = 0;
 
   Kokkos::View<Scalar> v("v");
@@ -48,11 +48,11 @@ auto broadcast_0d() -> void {
 
 template <typename Scalar>
 auto broadcast_contig_1d() -> void {
-  auto& xccl_ctx  = test_utils::XcclCtx::get();
-  const auto exec = Kokkos::HIP(xccl_ctx.stream());
-  const auto comm = xccl_ctx.comm();
-  const int size  = xccl_ctx.size();
-  const int rank  = xccl_ctx.rank();
+  auto& rccl_ctx  = test_utils::RcclCtx::get();
+  const auto exec = Kokkos::HIP(rccl_ctx.stream());
+  const auto comm = rccl_ctx.comm();
+  const int size  = rccl_ctx.size();
+  const int rank  = rccl_ctx.rank();
   const int root  = 0;
 
   Kokkos::View<Scalar*> v("v", 100);

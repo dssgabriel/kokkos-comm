@@ -70,9 +70,8 @@ constexpr std::array level_txt{"FATAL"sv, "ERROR"sv, "WARNING"sv, "INFO"sv, "TRA
     return kc_res_ == cudaSuccess ? void(0)                                                                      \
                                   : KC_FATAL("CUDA check failed: `" #expr "`: {}", cudaGetErrorString(kc_res_)); \
   }())
-#define KC_XCCL_CHECK(expr) KC_NCCL_CHECK(expr)
 #elif defined(KOKKOSCOMM_ENABLE_RCCL)
-#define KC_XCCL_CHECK(expr)                                                                                      \
+#define KC_RCCL_CHECK(expr)                                                                                      \
   ([&]() {                                                                                                       \
     ncclResult_t kc_res_ = (expr);                                                                               \
     return kc_res_ == ncclSuccess ? void(0)                                                                      \
