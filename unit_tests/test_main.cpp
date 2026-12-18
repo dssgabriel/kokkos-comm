@@ -76,11 +76,18 @@ int main(int argc, char* argv[]) {
 #if defined(KOKKOSCOMM_TEST_ENABLE_NCCL)
   // Initialize the NCCL environment once for all tests (false = no verbose logs)
   test_utils::NcclCtx::init(false);
+  Kokkos::InitializationSettings kokkos_settings;
+  kokkos_settings.set_device_id(test_utils::NcclCtx::get().device());
+  Kokkos::initialize(kokkos_settings);
 #elif defined(KOKKOSCOMM_TEST_ENABLE_RCCL)
   // Initialize the RCCL environment once for all tests (false = no verbose logs)
   test_utils::RcclCtx::init(false);
-#endif
+  Kokkos::InitializationSettings kokkos_settings;
+  kokkos_settings.set_device_id(test_utils::RcclCtx::get().device());
+  Kokkos::initialize(kokkos_settings);
+#else
   Kokkos::initialize();
+#endif
   ::testing::InitGoogleTest(&argc, argv);
 
   int rank, size;
